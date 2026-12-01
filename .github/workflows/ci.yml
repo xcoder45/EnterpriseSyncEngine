@@ -1,0 +1,35 @@
+name: Salesforce CI
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Salesforce CLI
+        run: npm install -g @salesforce/cli
+
+      - name: Authenticate Salesforce Org
+        shell: bash
+        run: |
+          echo "${{ secrets.SFDX_AUTH_URL }}" > ./SFDX_AUTH_URL.txt
+          sf org login sfdx-url --sfdx-url-file ./SFDX_AUTH_URL.txt --alias ci-org --set-default
+          rm -f ./SFDX_AUTH_URL.txt
+
+      - name: Dry-run deploy validation
+        run: sf project deploy start --source-dir force-app --dry-run --test-level NoTestRun --target-org ci-org --wait 30
+
+      - name: Run Apex tests with coverage
+        run: sf apex run test --class-names ERPIntegrationTest --code-coverage --result-format human --wait 30 --target-org ci-org

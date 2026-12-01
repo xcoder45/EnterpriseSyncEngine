@@ -1,0 +1,10 @@
+Opportunity opp2 = new Opportunity(Name='Dbg Opp', StageName='Prospecting', CloseDate=Date.today(), Amount=100, Payment_Sync_Status__c='Queued');
+insert opp2;
+ERPInvoiceCalloutQueueable.InvoiceRequest req2 = new ERPInvoiceCalloutQueueable.InvoiceRequest();
+req2.opportunityId = opp2.Id;
+req2.accountName = 'Dbg Opp';
+req2.amount = 100;
+req2.retryAttempt = 0;
+Test.setMock(HttpCalloutMock.class, new ERPIntegrationTest.BadRequestMock());
+new ERPInvoiceCalloutQueueable(new List<ERPInvoiceCalloutQueueable.InvoiceRequest>{ req2 }).execute(null);
+System.debug([SELECT Payment_Sync_Status__c FROM Opportunity WHERE Id=:opp2.Id].Payment_Sync_Status__c);

@@ -1,0 +1,15 @@
+.kpi-card {
+    background: #f7f9fb;
+    border-radius: 0.25rem;
+    min-height: 84px;
+}
+
+.payload-box {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: #f3f3f3;
+    padding: 0.75rem;
+    border-radius: 0.25rem;
+    max-height: 240px;
+    overflow: auto;
+}
